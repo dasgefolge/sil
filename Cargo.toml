@@ -60,3 +60,6 @@ directories = "6"
 
 [target."cfg(unix)".dependencies]
 xdg = "3"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }

@@ -221,7 +221,7 @@ impl DrawCache {
                     }
                 }
             }
-            State::HexagesimalTime(tz) => {
+            State::HexagesimalTime { tz, network_error } => {
                 let nanos_until_next_second = 1_000_000_000 - now_utc.timestamp_subsec_nanos() % 1_000_000_000;
                 self.redraw_at.redraw_at(now_monotonic + Duration::from_nanos(nanos_until_next_second.into()));
                 text::Builder::new(&self.dejavu_sans, &now_utc.with_timezone(&tz).format("%d.%m.%Y %H:%M:%S").to_string())
@@ -230,6 +230,14 @@ impl DrawCache {
                     .size(100.0)
                     .build(&mut self.text_layout, [width, height])?
                     .draw(self.canvas.as_mut(), &mut self.glyph_cache)?;
+                if network_error {
+                    text::Builder::new(&self.dejavu_sans, "Netzwerkfehler")
+                        .color(if self.dark { Color::WHITE } else { Color::BLACK })
+                        .size(24.0)
+                        .valign(VerticalAlign::Bottom)
+                        .build(&mut self.text_layout, [width, height])?
+                        .draw(self.canvas.as_mut(), &mut self.glyph_cache)?;
+                }
             }
             State::Logo { msg } => {
                 if let Some(logo) = &self.logo {
