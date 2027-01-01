@@ -351,30 +351,28 @@ impl DrawCache {
                             start.format("%H:%M").to_string(),
                         )
                     };
-                    let prefix = text::Builder::new(&self.dejavu_sans, &prefix)
+                    text::Builder::new(&self.dejavu_sans, &prefix)
                         .fallback_font(&self.noto_emoji)
                         .color(if self.dark { Color::WHITE } else { Color::BLACK })
                         .size(size)
                         .bounds_inner(DrawError::rect_from_ltrb(0.0, height * (idx + 1) as f32 / 5.0 - size / 2.0, width / 5.0 - size / 2.0, height * (idx + 1) as f32 / 5.0 + size / 2.0)?)
                         .halign(HorizontalAlign::Right)
-                        .build(&mut self.text_layout);
-                    let prefix_height = prefix.rect_inner()?.height();
-                    prefix.draw(self.canvas.as_mut(), &mut self.glyph_cache)?;
-                    let text = text::Builder::new(&self.dejavu_sans, cal_event.ib_text.as_deref().unwrap_or(&cal_event.text))
+                        .build(&mut self.text_layout)
+                        .draw(self.canvas.as_mut(), &mut self.glyph_cache)?;
+                    text::Builder::new(&self.dejavu_sans, &subprefix)
+                        .fallback_font(&self.noto_emoji)
+                        .color(if self.dark { Color::WHITE } else { Color::BLACK })
+                        .size(size / 2.0)
+                        .bounds_inner(DrawError::rect_from_ltrb(0.0, height * (idx + 1) as f32 / 5.0 + size / 2.0, width / 5.0 - size / 2.0, height * (idx + 1) as f32 / 5.0 + size)?)
+                        .halign(HorizontalAlign::Right)
+                        .build(&mut self.text_layout)
+                        .draw(self.canvas.as_mut(), &mut self.glyph_cache)?;
+                    text::Builder::new(&self.dejavu_sans, cal_event.ib_text.as_deref().unwrap_or(&cal_event.text))
                         .fallback_font(&self.noto_emoji)
                         .color(if self.dark { Color::WHITE } else { Color::BLACK })
                         .size(size)
                         .bounds_inner(DrawError::rect_from_ltrb(width / 5.0, height * (idx + 1) as f32 / 5.0 - size / 2.0, width, height * (idx + 1) as f32 / 5.0 + size / 2.0)?)
                         .halign(HorizontalAlign::Left)
-                        .build(&mut self.text_layout);
-                    let text_height = text.rect_inner()?.height();
-                    text.draw(self.canvas.as_mut(), &mut self.glyph_cache)?;
-                    text::Builder::new(&self.dejavu_sans, &subprefix)
-                        .fallback_font(&self.noto_emoji)
-                        .color(if self.dark { Color::WHITE } else { Color::BLACK })
-                        .size(size / 2.0)
-                        .bounds_inner(DrawError::rect_from_ltrb(0.0, height * (idx + 1) as f32 / 5.0 - size / 2.0 + prefix_height.max(text_height), width / 5.0 - size / 2.0, height * (idx + 1) as f32 / 5.0 + prefix_height.max(text_height))?)
-                        .halign(HorizontalAlign::Right)
                         .build(&mut self.text_layout)
                         .draw(self.canvas.as_mut(), &mut self.glyph_cache)?;
                     if let Some(subtitle) = &cal_event.ib_subtitle {
@@ -382,7 +380,7 @@ impl DrawCache {
                             .fallback_font(&self.noto_emoji)
                             .color(if self.dark { Color::WHITE } else { Color::BLACK })
                             .size(size / 2.0)
-                            .bounds_inner(DrawError::rect_from_ltrb(width / 5.0, height * (idx + 1) as f32 / 5.0 - size / 2.0 + prefix_height.max(text_height), width, height * (idx + 1) as f32 / 5.0 + prefix_height.max(text_height))?)
+                            .bounds_inner(DrawError::rect_from_ltrb(width / 5.0, height * (idx + 1) as f32 / 5.0 + size / 2.0, width, height * (idx + 1) as f32 / 5.0 + size)?)
                             .halign(HorizontalAlign::Left)
                             .build(&mut self.text_layout)
                             .draw(self.canvas.as_mut(), &mut self.glyph_cache)?;
